@@ -548,6 +548,74 @@ Next class, we need to troubleshoot the inaccurate scan rather than keep changin
 We will start with a flat surface at a measured distance and compare the scanner’s readings with a ruler. Then we will check whether the actual horizontal movement and vertical tilt match the angles used by the software. This is especially important for Y because the screw linkage may not produce equal angle changes for equal numbers of microsteps.
 
 If the distance and movement checks work, we can focus on the code that converts those measurements into 3D points. We should change one setting at a time and save the results so we can tell whether each adjustment improves the scan. Once a simple surface scans correctly, we can try the skull again.
+
+## Day 8: Checking Reading Stability and Adjusting the Hardware
+
+### Improving the Software
+
+After the inaccurate skull scan last class, we worked on changes suggested by Leo’s AI. Instead of only changing the displayed shape, this update focuses on checking whether the sensor readings are consistent. This should help us identify unreliable measurements before assuming that every point represents the object correctly.
+
+[Updated scanner code](https://github.com/kfidak13/RLK/commit/cf9eabe)
+
+### Using the Median and Checking Variation
+
+Previously, the Arduino averaged five sensor readings at each position. The updated code sorts those readings and uses the middle value, or median:
+
+```cpp
+int raw = readings[SAMPLES / 2];
+```
+
+With five readings, this selects the third value after sorting. I understood why this could help: one unusually high or low reading can pull an average away from the other values, while the median is less affected by that isolated spike.
+
+The code also calculates the difference between the highest and lowest readings and converts it into volts:
+
+```cpp
+spread = (readings[SAMPLES - 1] - readings[0])
+         * ADC_REFERENCE_V / 1023.0;
+```
+
+This value is called the spread. A small spread means the readings at that position were close together. A large spread means they disagreed. Consistent readings can still be inaccurate, so this checks stability rather than proving that the distance is correct.
+
+### Retrying Unstable Measurements
+
+The updated code uses these settings:
+
+```cpp
+const int SAMPLES = 5;
+const int MAX_RETRIES = 2;
+const float UNSTABLE_SPREAD_V = 0.15;
+```
+
+If the spread is greater than 0.15 V, the scanner takes another set of readings. It can retry twice, giving three attempts in total. If the final set still disagrees too much, the output labels that point as `Unstable`.
+
+Every measurement also reports its spread. This gives us more information than a distance value alone and should help us investigate whether inconsistent readings are contributing to the distorted scans.
+
+### Changes to the Website
+
+The website now counts unstable readings alongside invalid readings. The “Test 10 readings” feature reports instability and the worst spread when it identifies unstable measurements. The page can also warn us when at least 10% of a scan’s readings are unstable, suggesting that we check for movement in the mount or problems with the target surface.
+
+The CSV export includes `spread_v` and `unstable` columns. This means we can review the questionable points after saving a scan. The update flags unstable readings rather than automatically removing them from the image.
+
+The software also includes a sensor-offset setting to account for the distance between the sensor’s front and the scanner’s pivot. This adjusts where the software places the points, but it does not replace checking the sensor’s distance formula against real measurements.
+
+### What Has Been Tested So Far
+
+The AI’s update report said that five scripted sensor tests passed, including steady readings, a temporary spike, and readings that remained unstable. It also reported that 78 webpage tests, the Arduino sketch compilation, and the production build passed. A simulated Arduino was used to check the website warnings and CSV output.
+
+These were computer tests, not tests on our physical scanner. We have not yet confirmed that the update improves the skull scan. We still need to upload the new sketch using “Update Arduino” and test the actual readings.
+
+### Working on the Hardware
+
+We also spent a large part of class trying to shorten an extra-long nail in the scanner. We used a saw to try to cut it down. This took longer than expected and used time that we could otherwise have spent testing the software changes.
+
+<img width="320" height="427" alt="b25fe2de90a43c542a90f0d306a4d017" src="https://github.com/user-attachments/assets/b6534761-b798-42db-9252-609e3e5c8096" />
+
+### Next Steps
+
+Next class, we need to upload the updated firmware and test it on a flat piece of cardboard at measured distances, such as 15, 20, 30, and 40 cm. We can use “Test 10 readings” at each distance and compare the results with a ruler.
+
+This will help us separate two problems: readings that vary between attempts and readings that stay consistent but give the wrong distance. We can then use the measurements to adjust the distance formula if needed. Once those checks work, we can return to scanning the skull and compare the result with our earlier attempt.
+
 ## Links & references
 
 **Datasheets and parts**
