@@ -634,7 +634,7 @@ When we ran a scan, the software displayed this message:
 
 > 88 readings in this scan were unstable (the sensor's samples disagreed), so some points may be in the wrong place. Check the mount isn't wobbling, and try a matte surface.
 
-<img width="427" height="320" alt="3a0514fddebb16922fec4591d72874ed" src="https://github.com/user-attachments/assets/e765ad6e-168b-48ec-be88-78fa20c900cd" />
+<img width="569" height="427" alt="8145d5c175cf8421db16694df67e8515" src="https://github.com/user-attachments/assets/3f35442c-4b90-4027-9808-3f41ab947e4d" />
 
 *The website reported 88 unstable readings during our scan.*
 
