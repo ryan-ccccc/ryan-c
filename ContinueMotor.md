@@ -616,6 +616,42 @@ Next class, we need to upload the updated firmware and test it on a flat piece o
 
 This will help us separate two problems: readings that vary between attempts and readings that stay consistent but give the wrong distance. We can then use the measurements to adjust the distance formula if needed. Once those checks work, we can return to scanning the skull and compare the result with our earlier attempt.
 
+## Day 9: Replacing the Nail and Investigating Unstable Readings
+
+### Replacing the Shortened Nail
+
+Last class, we used a saw to shorten the extra-long nail in the scanner. However, cutting it left the bottom uneven. This part needed to be smooth to hold the motor tip securely, and the cut surface made that support unstable.
+
+We replaced it with a shorter nail instead of continuing to use the one we had cut. The original adjustment solved the length problem but created another problem with how the nail supported the motor tip.
+
+<img width="427" height="320" alt="3a0514fddebb16922fec4591d72874ed" src="https://github.com/user-attachments/assets/21a45c56-c606-4f00-b947-11a1f59421a1" />
+
+*The shorter nail we used to replace the original nail with the uneven cut end.*
+
+### Testing the Scanner
+
+When we ran a scan, the software displayed this message:
+
+> 88 readings in this scan were unstable (the sensor's samples disagreed), so some points may be in the wrong place. Check the mount isn't wobbling, and try a matte surface.
+
+<img width="427" height="320" alt="3a0514fddebb16922fec4591d72874ed" src="https://github.com/user-attachments/assets/e765ad6e-168b-48ec-be88-78fa20c900cd" />
+
+*The website reported 88 unstable readings during our scan.*
+
+The new checking system was identifying measurements where the sensor readings disagreed too much, even after retrying them. This gave us a specific result to investigate instead of only seeing that the final scan looked inaccurate.
+
+### Understanding the Problem
+
+The warning means that repeated readings taken at the same scanner position were not consistent. Since the software uses distance to calculate where each point belongs, this variation could place points incorrectly and distort the displayed shape.
+
+The message suggested checking for a wobbling mount and trying a matte surface, but those were possible causes rather than a confirmed diagnosis. We still do not know what caused the unstable readings. We also cannot yet say whether replacing the nail reduced the problem because we did not make a controlled comparison before and after the replacement.
+
+### Next Class
+
+Next class, we will continue troubleshooting. We should start with the scanner stationary and aimed at a flat, matte surface at a measured distance. Using “Test 10 readings” will let us check whether the readings remain unstable without the motors moving.
+
+Then we can compare that result with readings collected during a scan. We also need to check that the mount stays secure and that the sensor wires do not loosen as it moves. We will change one thing at a time and record the results so we can identify the cause rather than keep adjusting the software without knowing what is wrong.
+
 ## Links & references
 
 **Datasheets and parts**
