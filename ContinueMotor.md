@@ -658,7 +658,7 @@ Then we can compare that result with readings collected during a scan. We also n
 
 Today, we secured the scanner to a box using tape to help keep it steady while taking measurements. This addressed possible movement in the setup, although we have not confirmed how much it improved the readings.
 
-<img width="960" height="1280" alt="de139b42cf5c8bc4de64f2d5315d12ab" src="https://github.com/user-attachments/assets/b4d193ef-a248-4910-aec0-e7e2a336bd74" />
+<img width="320" height="427" alt="de139b42cf5c8bc4de64f2d5315d12ab" src="https://github.com/user-attachments/assets/b4d193ef-a248-4910-aec0-e7e2a336bd74" />
 
 *The scanner secured to a box with tape during our final class.*
 
