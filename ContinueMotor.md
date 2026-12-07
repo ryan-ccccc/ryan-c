@@ -652,6 +652,61 @@ Next class, we will continue troubleshooting. We should start with the scanner s
 
 Then we can compare that result with readings collected during a scan. We also need to check that the mount stays secure and that the sensor wires do not loosen as it moves. We will change one thing at a time and record the results so we can identify the cause rather than keep adjusting the software without knowing what is wrong.
 
+## Day 10: Stabilizing the Scanner and Updating the 3D Display
+
+### Securing the Scanner
+
+Today, we secured the scanner to a box using tape to help keep it steady while taking measurements. This addressed possible movement in the setup, although we have not confirmed how much it improved the readings.
+
+![Scanner taped to a box](images/DAY10_TAPED_SCANNER.jpg)
+
+*The scanner secured to a box with tape during our final class.*
+
+### Building a Surface from the Points
+
+The latest software update adds surface reconstruction. Instead of only displaying separate dots, the software can connect neighbouring points with triangles to create a surface.
+
+[Latest software update](https://github.com/kfidak13/RLK/commit/de1fdda)
+
+The `buildSurface()` function organizes the scan readings into rows and columns. Before connecting them, it excludes unstable readings, missing distances, and points beyond the selected distance limit:
+
+```ts
+const usable = r.cm !== null && !r.unstable && !(r.cm > opts.maxCm);
+grid[row][col] = usable ? r.cm : null;
+```
+
+I understood that this prevents questionable readings from being used directly to build the surface. It does not fix the sensor readings themselves.
+
+### Cleaning and Smoothing the Scan
+
+The new `cleanGrid()` function compares each point with nearby readings. It can replace an isolated spike with the neighbouring median and fill a missing point when at least six surrounding neighbours have distances.
+
+These replacements are estimates based on nearby measurements. They can make the surface look more complete, but they are not additional measurements taken by the scanner.
+
+The website also has a smoothing setting from zero to five passes. Each pass reduces small variations by combining a point with nearby points at similar distances. When joining points into triangles, the code rejects connections with a distance difference greater than 4 cm:
+
+```ts
+if (Math.max(...present) - Math.min(...present) > EDGE_CM) return;
+```
+
+This helps avoid joining an object to a background much farther away. I understood why we should still compare the surface with the original points: smoothing can make a result look cleaner while also changing real details.
+
+### Viewing and Saving the Result
+
+The website now has “Points,” “Surface,” and “Both” display options. “Both” allows us to compare the original points with the reconstructed surface. The “Spin” button rotates the view on screen, and the page shows approximate dimensions calculated from the surface.
+
+“Load CSV” lets us reopen a saved scan without running the scanner again. “Save 3D model” exports the surface as an STL file for other 3D software. This exports the reconstructed surface, but it does not automatically produce a complete model of every side of the object.
+
+This update changes how the website processes and displays the data. It does not change the Arduino firmware or resolve the cause of unstable sensor readings.
+
+### Final Project Summary
+
+We started by testing whether the motors worked, then developed a scanning sequence that collected distance readings. We connected the scanner to a published website, made the movement settings adjustable, and added tools for identifying unreliable measurements. The latest update gives us a way to turn those measurements into a surface and export it.
+
+The scanner could collect and display data, but we had not demonstrated a consistently accurate 3D scan by the final day. Our water bottle and skull tests showed that detecting something in front of the background was different from capturing its shape accurately.
+
+We used AI assistance to develop and revise the software, while our group tested the hardware and identified problems through the results. I learned how motor positions and distance readings determine where points appear in 3D space. I also learned that a smoother-looking model is not proof of greater accuracy. If we continued, we would focus on getting stable measurements and comparing the scans with objects of known dimensions.
+
 ## Links & references
 
 **Datasheets and parts**
