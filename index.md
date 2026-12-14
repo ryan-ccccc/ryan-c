@@ -29,3 +29,5 @@ I want to keep learning new skills, improve at designing and creating things, an
 [Combining Joystick and Minigolf](JoysticktoMinigolf.md)
 
 [Improving 3D scanner](ContinueMotor.md)
+
+[Summary and thoughts of an article from The Economist](magazine.md)
