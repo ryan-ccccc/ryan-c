@@ -26,3 +26,9 @@ I also appreciated that the article acknowledged uncertainty about the relations
 ### Connection to Innovation
 
 This reading made me think about what happens after a tool produces information. In our scanner project, collecting readings was only useful if we could interpret them and decide what needed changing. Climate forecasting operates on a much larger scale, but it also depends on people understanding and using the output.
+
+<img width="427" height="569" alt="deb1c2ad0f9e63bd13282a62a22e22fa" src="https://github.com/user-attachments/assets/ccf14b2c-94eb-4af4-a71b-e501a1b16ecc" />
+
+<img width="427" height="569" alt="c0ccd04185ec8c41a172ac854a0f2014" src="https://github.com/user-attachments/assets/c0ef4e66-6771-4756-9597-0091e97a2a9d" />
+
+
