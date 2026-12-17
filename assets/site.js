@@ -1,45 +1,83 @@
-// An abstract point cloud inspired by the scanner's 3D viewer.
+// Project a rippling ring of scan points into the hero.
 const canvas = document.querySelector('.hero canvas');
 if (canvas) {
   const ctx = canvas.getContext('2d');
-  const tau = 2 * Math.PI;
-  function draw(angle) {
+  const {sin, cos, PI} = Math;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let time = 0, last = 0, frame = 0, visible = false;
+  let x = 0, y = 0, targetX = 0, targetY = 0;
+  const rings = Array.from({length: 320}, (_,i) => {
+    const u = 2*PI*i/320;
+    return {u, c:cos(u), s:sin(u)};
+  });
+  const section = Array.from({length: 84}, (_,i) => {
+    const v = 2*PI*i/84;
+    return {c:cos(v), s:sin(v)};
+  });
+  canvas.style.background = 'radial-gradient(closest-side, #30247b55, transparent)';
+  function draw() {
+    const pitch = .74 + .15*sin(time*.43) + .38*y;
+    const roll = -.49 + .22*sin(time*.32) + .48*x;
+    const cp = cos(pitch), sp = sin(pitch), cr = cos(roll), sr = sin(roll);
     ctx.clearRect(0,0,1000,1000);
     ctx.globalCompositeOperation = 'lighter';
-    const glow = ctx.createRadialGradient(500,500,0,500,500,485);
-    glow.addColorStop(0,'#302b8544');
-    glow.addColorStop(1,'#1423ff00');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0,0,1000,1000);
-    for (let i=0;i<360;i++) {
-      const u=tau*i/360, c=Math.cos(u), s=Math.sin(u);
-      const wave=3*u+angle;
-      const radius=295+58*Math.cos(wave);
-      const depth=155*Math.sin(wave);
-      ctx.fillStyle='hsl('+(226+44*c+14*s)+' 95% 67%)';
-      for(let j=0;j<100;j++) {
-        const v=tau*j/100;
-        const r=radius+111*Math.cos(v);
-        const x=r*c, y=r*s, z=depth+111*Math.sin(v);
-        const h=.72*y+.694*z;
-        const size=2.1+1.25*(.694*y-.72*z)/460;
-        ctx.globalAlpha=.38+.44*(1+Math.cos(v+u*2))/2;
-        ctx.beginPath();
-        ctx.arc(500+.88*x+.475*h,500-.475*x+.88*h,size,0,tau);
-        ctx.fill();
+    for (const {u,c,s} of rings) {
+      const wave = 3*u + .55 + time*.5 + .9*x;
+      const radius = 276 + 53*cos(wave);
+      const depth = 144*sin(wave) + 16*cos(2*u-time*.67);
+      const tube = 97 + 13*sin(2*u-time*.8);
+      const twist = .48*sin(wave+time*.24);
+      const a = cos(twist), b = sin(twist);
+      const hue = 227 + 48*c + 12*s + 10*sin(time*.6+u);
+      const glint = Math.pow((1+cos(u-time*.72))/2,16);
+      ctx.fillStyle = 'hsl('+hue+' 97% '+(65+glint*10)+'%)';
+      for (const p of section) {
+        const r = radius + tube*(a*p.c-b*p.s);
+        const z = depth + tube*(b*p.c+a*p.s);
+        const h = cp*r*s + sp*z;
+        const near = (sp*r*s-cp*z)/460;
+        const size = 3.25 + 1.35*near + .45*glint;
+        ctx.globalAlpha = .54 + .21*near + .14*p.c + .1*glint;
+        ctx.fillRect(500+cr*r*c-sr*h,500+sr*r*c+cr*h,size,size);
       }
     }
-    ctx.globalAlpha=1;
+    ctx.globalAlpha = 1;
   }
-  draw(.55);
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    let frame;
-    canvas.addEventListener('pointermove',event=>{
-      if (event.pointerType !== 'mouse') return;
-      cancelAnimationFrame(frame);
-      frame=requestAnimationFrame(()=>draw(2*event.offsetX/canvas.clientWidth-.45));
-    });
+
+  function tick(now) {
+    frame = requestAnimationFrame(tick);
+    if (last && now-last < 1000/60-1) return;
+    const dt = last ? Math.min((now-last)/1000,.05) : 0;
+    last = now;
+    time += dt;
+    const ease = 1-Math.exp(-5*dt);
+    x += (targetX-x)*ease;
+    y += (targetY-y)*ease;
+    draw();
   }
+  function sync() {
+    cancelAnimationFrame(frame);
+    last = 0;
+    if (visible && !document.hidden && !reduced.matches) frame = requestAnimationFrame(tick);
+  }
+  function release() { targetX = targetY = 0; }
+  function steer(event) {
+    const box = canvas.getBoundingClientRect();
+    targetX = 2*(event.clientX-box.left)/box.width-1;
+    targetY = 2*(event.clientY-box.top)/box.height-1;
+  }
+  canvas.addEventListener('pointermove',steer);
+  canvas.addEventListener('pointerdown',steer);
+  canvas.addEventListener('pointerleave',release);
+  canvas.addEventListener('pointercancel',release);
+  canvas.addEventListener('pointerup',e=>{ if(e.pointerType!=='mouse') release(); });
+  reduced.addEventListener('change',sync);
+  document.addEventListener('visibilitychange',sync);
+  draw();
+  new IntersectionObserver(([entry])=>{
+    visible = entry.isIntersecting;
+    sync();
+  }).observe(canvas);
 }
 const article=document.querySelector('article');
 if(article){
