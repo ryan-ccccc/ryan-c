@@ -71,3 +71,25 @@ article{font-size:17px}
 @media(max-width:390px){nav .wrap{gap:10px;width:94%}h1{font-size:55px}.intro{font-size:15px}}
 @media(prefers-reduced-motion:reduce){.project:hover{transform:none}}
 footer{display:block!important}
+
+/* A single sticky stage keeps the cloud in view during the reveal. */
+.opening nav{position:fixed;inset:0 0 auto;opacity:var(--reveal,0);transform:translateY(var(--nav-shift,-100%))}
+.opening nav:has(:focus-visible),.opening .intro:has(:focus-visible){opacity:1;transform:none}
+.opening .hero{overflow:clip;background:#000}
+.opening .hero::after{content:"";display:block;height:72svh}
+.opening .hero .wrap{position:sticky;top:0;min-height:100dvh;padding-top:58px}
+.opening .hero canvas{transform:var(--cloud);transform-origin:center}
+.opening .intro{opacity:var(--reveal,0);transform:translateY(var(--rise,32px))}
+@media(max-width:760px){
+  .opening .hero .wrap{justify-content:center;padding-top:52px}
+  .opening .intro{padding:20px 0 0}
+  .opening .hero canvas{width:min(100%,42svh,450px);margin:4px auto 12px}
+  .opening h1{font-size:clamp(44px,7.4svh,64px);margin:12px 0}
+  .opening .intro p{font-size:18px;margin:12px auto 18px}
+}
+@media(max-height:550px){
+  .opening .intro{padding:16px 0}
+  .opening h1{font-size:42px;margin:8px 0}
+  .opening .intro p{margin:8px auto 14px;font-size:16px}
+  .opening .hero canvas{width:min(46%,70svh)}
+}

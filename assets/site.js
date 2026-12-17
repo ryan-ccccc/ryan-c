@@ -4,6 +4,40 @@ if (canvas) {
   const ctx = canvas.getContext('2d');
   const {sin, cos, PI} = Math;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const hero = canvas.closest('.hero');
+  const stage = canvas.parentElement;
+  const intro = hero.querySelector('.intro');
+  const nav = document.querySelector('nav');
+  const clamp = n => Math.max(0,Math.min(1,n));
+  const smooth = n => n*n*(3-2*n);
+  let travel, dx, dy, scale, previous;
+  function reveal() {
+    const p = clamp(window.scrollY / travel);
+    if (previous === p) return;
+    previous = p;
+    const start = reduced.matches ? (p < .5 ? 1 : 0) : 1-smooth(clamp(p/.84));
+    const fade = reduced.matches ? (p < .5 ? 0 : 1) : smooth(clamp((p-.49)/.43));
+    const style = document.body.style;
+    style.setProperty('--cloud', 'translate3d('+dx*start+'px,'+dy*start+'px,0) scale('+(1+scale*start)+')');
+    style.setProperty('--rise', (1-fade)*36+'px');
+    style.setProperty('--reveal', fade);
+    style.setProperty('--nav-shift', (fade-1)*100+'%');
+    intro.style.pointerEvents = nav.style.pointerEvents = fade < .15 ? 'none' : '';
+  }
+  function measure() {
+    document.body.classList.add('opening');
+    const size = canvas.offsetWidth;
+    travel = Math.max(1,hero.offsetHeight-stage.offsetHeight);
+    dx = stage.clientWidth/2 - canvas.offsetLeft - size/2;
+    dy = window.innerHeight/2 - canvas.offsetTop - size/2;
+    scale = Math.min(window.innerWidth*.94,window.innerHeight*.86,920)/size-1;
+    previous = null;
+    reveal();
+  }
+  window.addEventListener('scroll',reveal,{passive:true});
+  window.addEventListener('resize',measure);
+  new ResizeObserver(measure).observe(stage);
+  measure();
   let time = 0, last = 0, frame = 0, visible = false;
   let x = 0, y = 0, targetX = 0, targetY = 0;
   const rings = Array.from({length: 320}, (_,i) => {
@@ -56,6 +90,8 @@ if (canvas) {
     draw();
   }
   function sync() {
+    previous = null;
+    reveal();
     cancelAnimationFrame(frame);
     last = 0;
     if (visible && !document.hidden && !reduced.matches) frame = requestAnimationFrame(tick);
