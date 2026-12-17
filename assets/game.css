@@ -1,0 +1,11 @@
+body{background:#f5f5f7;color:#1d1d1f;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+.return{display:block;max-width:1100px;margin:0 auto 24px;color:#06c;text-decoration:none;font-size:16px}
+.return:hover{text-decoration:underline}
+h1{font:700 clamp(32px,5vw,52px)/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;letter-spacing:-.05em}
+button,select{border-radius:30px;padding:11px 18px;font-size:15px}
+button{background:#0071e3;color:white;border:0;cursor:pointer}
+button:hover{background:#06c;color:white}
+button:disabled{opacity:.65}
+#gameCanvas{border-radius:18px;border:0}
+body.snake{margin:0;padding:24px 12px}
+.snake button{margin:5px}
